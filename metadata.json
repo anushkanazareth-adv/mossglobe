@@ -1,0 +1,6 @@
+{
+  "name": "Moss & Glass — 3D Terrarium Studio",
+  "description": "Interactive 3D glass terrarium studio for arranging procedural ferns, moss, stones, and driftwood with dynamic sunlight, mist, and gentle rain.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
