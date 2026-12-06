@@ -67,6 +67,8 @@ interface TerrariumStudioUIProps {
   onToggleAudio: () => void;
   itemCount: number;
   contextLost: boolean;
+  visitCount: number | null;
+  onRefreshVisits: () => void;
 }
 
 function formatTimeOfDay(hours: number): { clock: string; phase: string } {
@@ -125,6 +127,8 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
   onToggleAudio,
   itemCount,
   contextLost,
+  visitCount,
+  onRefreshVisits,
 }) => {
   const [dockTab, setDockTab] = useState<DockTab>('arrange');
   const [dockCollapsed, setDockCollapsed] = useState(false);
@@ -609,11 +613,24 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
           </div>
         </div>
 
-        {/* Quiet Footer Tag */}
-        <footer className="pointer-events-auto mt-2 text-center">
-          <p className="text-[11px] tracking-wide text-[#95a693]">
+        {/* Quiet Footer Tag + Framed Visit Counter */}
+        <footer className="pointer-events-auto mt-2 flex flex-wrap items-center justify-center gap-2.5 text-center">
+          <p className="text-[11px] tracking-wide text-[#a7b7a5]">
             Built by Anushka Nazareth with love
           </p>
+          <button
+            type="button"
+            onClick={onRefreshVisits}
+            title="Live site visits — tap to refresh"
+            className="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/15 hover:border-white/28 text-[11px] font-medium text-[#d4e0d2] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Eye className="w-3 h-3 text-[#88be6b] shrink-0" />
+            <span className="font-mono-tabular">
+              {visitCount !== null
+                ? `${visitCount.toLocaleString()} ${visitCount === 1 ? 'time' : 'times'} visited`
+                : '1 time visited'}
+            </span>
+          </button>
         </footer>
       </div>
     </div>

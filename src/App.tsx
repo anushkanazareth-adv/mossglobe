@@ -42,6 +42,15 @@ export default function App() {
   const [screenshotUrl, setScreenshotUrl] = useState<string | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [contextLost, setContextLost] = useState(false);
+  const [visitCount, setVisitCount] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem('mossglobe_visits');
+      return saved ? parseInt(saved, 10) || null : null;
+    } catch {
+      return null;
+    }
+  });
+  const hasCountedVisitRef = useRef(false);
 
   // Refs for stable WebGL event callbacks without tearing down canvas
   const placeConfigRef = useRef({ activeCategory, activeVariant });
@@ -115,6 +124,87 @@ export default function App() {
     engineRef.current?.setAtmosphere(atmosphere);
     audioRef.current?.updateRain(atmosphere.rain);
   }, [atmosphere]);
+
+  // Increment shared live visit counter once per site open & keep synced live
+  const refreshVisits = useCallback(async () => {
+    try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 4500);
+      const res = await fetch('https://abacus.jasoncameron.dev/get/mossglobe-anushka-nazareth/visits', {
+        signal: controller.signal,
+      });
+      window.clearTimeout(timeoutId);
+      if (!res.ok) return;
+      const data = (await res.json()) as { value?: number };
+      if (typeof data.value === 'number' && Number.isFinite(data.value)) {
+        const nextVal = data.value;
+        setVisitCount(nextVal);
+        try {
+          localStorage.setItem('mossglobe_visits', String(nextVal));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    } catch {
+      // ignore transient network errors during live poll
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hasCountedVisitRef.current) return;
+    hasCountedVisitRef.current = true;
+
+    let cancelled = false;
+    const recordVisit = async () => {
+      try {
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 4500);
+        const res = await fetch('https://abacus.jasoncameron.dev/hit/mossglobe-anushka-nazareth/visits', {
+          signal: controller.signal,
+        });
+        window.clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { value?: number };
+        if (!cancelled && typeof data.value === 'number' && Number.isFinite(data.value)) {
+          const nextVal = data.value;
+          setVisitCount(nextVal);
+          try {
+            localStorage.setItem('mossglobe_visits', String(nextVal));
+          } catch {
+            // ignore storage errors
+          }
+          return;
+        }
+      } catch {
+        // Fallback to local monotonic counter if offline or blocked
+      }
+
+      if (!cancelled) {
+        setVisitCount((prev) => {
+          const nextVal = (prev ?? 0) + 1;
+          try {
+            localStorage.setItem('mossglobe_visits', String(nextVal));
+          } catch {
+            // ignore storage errors
+          }
+          return nextVal;
+        });
+      }
+    };
+
+    recordVisit();
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refreshVisits();
+      }
+    }, 15000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [refreshVisits]);
 
   const selectedItem = useMemo(
     () => items.find((i) => i.id === selectedId) ?? null,
@@ -240,6 +330,8 @@ export default function App() {
         onToggleAudio={handleToggleAudio}
         itemCount={items.length}
         contextLost={contextLost}
+        visitCount={visitCount}
+        onRefreshVisits={refreshVisits}
       />
     </main>
   );
