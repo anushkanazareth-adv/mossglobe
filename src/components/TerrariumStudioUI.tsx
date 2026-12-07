@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   Camera,
-  ChevronDown,
-  ChevronUp,
   CloudFog,
   CloudRain,
   Download,
@@ -88,15 +86,15 @@ function formatTimeOfDay(hours: number): { clock: string; phase: string } {
 function getCategoryIcon(category: ItemCategory) {
   switch (category) {
     case 'fern':
-      return <Trees className="w-4 h-4 shrink-0" />;
+      return <Trees className="w-3.5 h-3.5 shrink-0" />;
     case 'moss':
-      return <Sprout className="w-4 h-4 shrink-0" />;
+      return <Sprout className="w-3.5 h-3.5 shrink-0" />;
     case 'orchid':
-      return <Flower2 className="w-4 h-4 shrink-0" />;
+      return <Flower2 className="w-3.5 h-3.5 shrink-0" />;
     case 'stone':
-      return <Mountain className="w-4 h-4 shrink-0" />;
+      return <Mountain className="w-3.5 h-3.5 shrink-0" />;
     case 'driftwood':
-      return <Sparkles className="w-4 h-4 shrink-0" />;
+      return <Sparkles className="w-3.5 h-3.5 shrink-0" />;
   }
 }
 
@@ -130,8 +128,8 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
   visitCount,
   onRefreshVisits,
 }) => {
-  const [dockTab, setDockTab] = useState<DockTab>('arrange');
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [openTab, setOpenTab] = useState<DockTab | null>(null);
+  const [zenView, setZenView] = useState(false);
 
   const timeFormatted = formatTimeOfDay(atmosphere.timeOfDay);
   const selectedEntry = selectedItem
@@ -139,49 +137,54 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
     : null;
   const activeCatalogEntry = CATALOG.find((c) => c.category === activeCategory)!;
 
+  const toggleTab = (tab: DockTab) => {
+    setOpenTab((prev) => (prev === tab ? null : tab));
+  };
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-3 sm:p-5">
-      {/* Top Bar: Minimal Editorial Brand Title (Left) + Quick Actions (Right) */}
+    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between px-3 py-2.5 sm:px-5 sm:py-3.5">
+      {/* Slim Top Bar: Editorial Title (Left) + Compact Quick Actions (Right) */}
       <header className="flex items-center justify-between gap-4">
-        <div className="pointer-events-auto flex items-baseline gap-3 px-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f2f4ef] whitespace-nowrap">
+        <div className="pointer-events-auto flex items-baseline gap-2.5">
+          <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#f2f4ef] whitespace-nowrap">
             MossGlobe
           </h1>
-          <span className="hidden sm:inline text-xs text-[#a4b2a1] font-medium whitespace-nowrap">
+          <span className="hidden sm:inline text-[11px] text-[#a4b2a1] font-medium whitespace-nowrap">
             {itemCount} {itemCount === 1 ? 'element' : 'elements'}
           </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+        <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onToggleAudio}
             aria-label={audioEnabled ? 'Mute rainforest sound' : 'Play rainforest sound'}
             title={audioEnabled ? 'Mute Rain & Birds' : 'Rain & Birdsong Audio'}
-            className="h-10 w-10 sm:w-auto sm:px-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/12 text-[#d7e0d4] hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+            className="h-8 w-8 sm:w-auto sm:px-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#0e130f]/80 border border-white/12 text-[#d7e0d4] hover:text-white hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap"
           >
-            {audioEnabled ? <Volume2 className="w-4 h-4 text-[#88be6b]" /> : <VolumeX className="w-4 h-4" />}
-            <span className="hidden md:inline text-xs font-medium whitespace-nowrap">Sound</span>
+            {audioEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#88be6b]" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span className="hidden md:inline text-xs font-medium">Sound</span>
           </button>
 
           <button
             type="button"
             onClick={onCaptureScreenshot}
-            className="h-10 px-3.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/12 text-[#f2f4ef] hover:border-[#88be6b]/60 hover:bg-[#182019] transition-colors cursor-pointer whitespace-nowrap"
+            className="h-8 px-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#0e130f]/80 border border-white/12 text-[#f2f4ef] hover:border-[#88be6b]/60 hover:bg-[#171f18] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Camera className="w-4 h-4 text-[#88be6b]" />
+            <Camera className="w-3.5 h-3.5 text-[#88be6b]" />
             <span className="text-xs font-medium">Screenshot</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setDockCollapsed((v) => !v)}
-            aria-label={dockCollapsed ? 'Show Controls' : 'Hide Controls'}
-            className="h-10 w-10 sm:w-auto sm:px-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/12 text-[#d7e0d4] hover:text-white hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap"
+            onClick={() => setZenView((v) => !v)}
+            aria-label={zenView ? 'Show Studio HUD' : 'Zen View'}
+            title={zenView ? 'Show Studio Controls' : 'Hide HUD'}
+            className="h-8 w-8 sm:w-auto sm:px-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#0e130f]/80 border border-white/12 text-[#d7e0d4] hover:text-white hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap"
           >
-            {dockCollapsed ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            {zenView ? <Eye className="w-3.5 h-3.5 text-[#88be6b]" /> : <EyeOff className="w-3.5 h-3.5" />}
             <span className="hidden md:inline text-xs font-medium">
-              {dockCollapsed ? 'Show Dock' : 'Zen View'}
+              {zenView ? 'Show UI' : 'Zen'}
             </span>
           </button>
         </div>
@@ -221,14 +224,14 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
               <button
                 type="button"
                 onClick={onCloseScreenshot}
-                className="h-10 px-4 rounded-lg border border-white/15 text-xs font-medium text-[#d7e0d4] hover:text-white hover:border-white/30 transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-lg border border-white/15 text-xs font-medium text-[#d7e0d4] hover:text-white hover:border-white/30 transition-colors cursor-pointer"
               >
                 Close
               </button>
               <a
                 href={screenshotUrl}
                 download={`mossglobe-${Date.now()}.png`}
-                className="h-10 px-4 inline-flex items-center gap-2 rounded-lg bg-[#6ba353] text-xs font-semibold text-[#0d120e] hover:bg-[#7ebb64] transition-colors"
+                className="h-9 px-4 inline-flex items-center gap-2 rounded-lg bg-[#6ba353] text-xs font-semibold text-[#0d120e] hover:bg-[#7ebb64] transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Download PNG</span>
@@ -238,401 +241,425 @@ export const TerrariumStudioUI: React.FC<TerrariumStudioUIProps> = ({
         </div>
       )}
 
-      {/* Bottom Dock + Attribution Tag */}
-      <div className="flex flex-col items-center w-full">
-        {/* Compact Touch Zoom + Collapse Handle Bar */}
-        <div className="pointer-events-auto mb-2 flex items-center gap-1.5">
-          {!dockCollapsed && (
-            <div className="flex items-center gap-1 rounded-lg bg-[#101411]/90 border border-white/12 p-0.5 sm:hidden">
-              <button
-                type="button"
-                onClick={() => onZoom(0.84)}
-                aria-label="Zoom in"
-                className="h-9 w-9 flex items-center justify-center rounded-md text-[#d7e0d4] hover:text-white active:bg-white/10"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onZoom(1.18)}
-                aria-label="Zoom out"
-                className="h-9 w-9 flex items-center justify-center rounded-md text-[#d7e0d4] hover:text-white active:bg-white/10"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </button>
-            </div>
-          )}
+      {/* Bottom Edge: Edge-Hugging Slim Controls + Separate Sticky Select Space + Footer */}
+      {!zenView ? (
+        <div className="flex flex-col items-center w-full gap-1.5">
+          {/* Compact Contextual Drawer (only rendered when user opens a tab, keeps 90%+ scene open) */}
+          {openTab !== null && (
+            <div className="pointer-events-auto w-fit max-w-full rounded-xl bg-[#0e130f]/88 border border-white/14 px-2.5 py-2 shadow-2xl">
+              {openTab === 'arrange' && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 overflow-x-auto">
+                      {CATALOG.map((entry) => {
+                        const isActive = toolMode === 'place' && activeCategory === entry.category;
+                        return (
+                          <button
+                            key={entry.category}
+                            type="button"
+                            onClick={() => {
+                              onChangeToolMode('place');
+                              onSelectCatalog(
+                                entry.category,
+                                activeCategory === entry.category ? activeVariant : 0
+                              );
+                            }}
+                            className={`h-8 px-2.5 flex items-center gap-1.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                              isActive
+                                ? 'bg-[#6ba353]/22 border-[#88be6b] text-[#e7f7de]'
+                                : 'bg-white/4 border-white/10 text-[#c4d0c0] hover:text-white hover:border-white/25'
+                            }`}
+                          >
+                            {getCategoryIcon(entry.category)}
+                            <span>{entry.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOpenTab(null)}
+                      aria-label="Close Arrange tray"
+                      className="h-7 w-7 shrink-0 flex items-center justify-center rounded-md text-[#9ca89a] hover:text-white hover:bg-white/10 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((v) => !v)}
-            className="h-8 px-3 flex items-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/12 text-xs font-medium text-[#c5d1c2] hover:text-white hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {dockCollapsed ? (
-              <>
-                <ChevronUp className="w-3.5 h-3.5 text-[#88be6b]" />
-                <span>Open Studio Dock</span>
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-3.5 h-3.5" />
-                <span>Hide Controls</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Main Dock Panel */}
-        <div
-          className={`pointer-events-auto w-full max-w-[780px] rounded-xl bg-[#101411]/92 border border-white/12 shadow-2xl transition-all duration-200 ${
-            dockCollapsed
-              ? 'translate-y-[120%] opacity-0 pointer-events-none h-0 overflow-hidden border-0'
-              : 'translate-y-0 opacity-100 p-2.5 sm:p-3'
-          }`}
-        >
-          {/* Dock Navigation Header Row */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-            <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg">
-              {(
-                [
-                  { id: 'arrange', label: 'Arrange', icon: <Sprout className="w-3.5 h-3.5" /> },
-                  { id: 'atmosphere', label: 'Atmosphere', icon: <Sun className="w-3.5 h-3.5" /> },
-                  { id: 'studio', label: 'Vessel & Views', icon: <Layers className="w-3.5 h-3.5" /> },
-                ] as { id: DockTab; label: string; icon: React.ReactNode }[]
-              ).map((tab) => {
-                const active = dockTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setDockTab(tab.id)}
-                    className={`h-9 px-3 flex items-center gap-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#6ba353] text-[#0c110d] font-semibold'
-                        : 'text-[#b7c4b3] hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    {tab.icon}
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="hidden sm:flex items-center gap-2 text-xs text-[#93a190] whitespace-nowrap">
-              <span>Drag to orbit</span>
-              <span aria-hidden="true">·</span>
-              <span>{toolMode === 'place' ? 'Tap soil to plant' : 'Tap item to move'}</span>
-            </div>
-          </div>
-
-          {/* Tab Content */}
-          <div className="pt-2.5">
-            {dockTab === 'arrange' && (
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-                  <button
-                    type="button"
-                    onClick={() => onChangeToolMode('select')}
-                    className={`h-10 px-3 flex items-center gap-1.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      toolMode === 'select'
-                        ? 'bg-white/14 border-[#88be6b]/70 text-white'
-                        : 'bg-white/4 border-white/10 text-[#b7c4b3] hover:text-white'
-                    }`}
-                  >
-                    <MousePointer className="w-3.5 h-3.5" />
-                    <span>Select</span>
-                  </button>
-
-                  <div className="h-5 w-px bg-white/12 shrink-0" />
-
-                  {CATALOG.map((entry) => {
-                    const isActive = toolMode === 'place' && activeCategory === entry.category;
-                    return (
-                      <button
-                        key={entry.category}
-                        type="button"
-                        onClick={() => {
-                          onChangeToolMode('place');
-                          onSelectCatalog(entry.category, activeCategory === entry.category ? activeVariant : 0);
-                        }}
-                        className={`h-10 px-3 flex items-center gap-1.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          isActive
-                            ? 'bg-[#6ba353]/20 border-[#88be6b] text-[#e7f7de]'
-                            : 'bg-white/4 border-white/10 text-[#c4d0c0] hover:text-white hover:border-white/25'
-                        }`}
-                      >
-                        {getCategoryIcon(entry.category)}
-                        <span>{entry.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {toolMode === 'place' ? (
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 overflow-x-auto">
-                      <span className="text-xs text-[#93a190] mr-1 whitespace-nowrap">Style:</span>
+                    <div className="flex items-center gap-1 overflow-x-auto">
+                      <span className="text-[11px] text-[#93a190] mr-0.5 whitespace-nowrap">Style:</span>
                       {activeCatalogEntry.variants.map((vName, idx) => (
                         <button
                           key={vName}
                           type="button"
-                          onClick={() => onSelectCatalog(activeCategory, idx)}
-                          className={`h-8 px-2.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                            activeVariant === idx
-                              ? 'bg-white/16 text-white border border-white/25'
-                              : 'bg-white/4 text-[#a9b6a6] hover:text-white border border-transparent'
+                          onClick={() => {
+                            onChangeToolMode('place');
+                            onSelectCatalog(activeCategory, idx);
+                          }}
+                          className={`h-7 px-2 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                            toolMode === 'place' && activeVariant === idx
+                              ? 'bg-white/18 text-white border border-white/25'
+                              : 'bg-white/5 text-[#a9b6a6] hover:text-white border border-transparent'
                           }`}
                         >
                           {vName}
                         </button>
                       ))}
                     </div>
-                    <span className="text-xs text-[#88be6b] whitespace-nowrap">
-                      Tap terrarium floor to place
+                    <span className="hidden sm:inline text-[11px] text-[#88be6b] whitespace-nowrap">
+                      {toolMode === 'place' ? 'Tap floor to plant' : 'Pick a plant or stone'}
                     </span>
-                  </div>
-                ) : selectedItem && selectedEntry ? (
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 text-xs text-[#e5eee2]">
-                      {getCategoryIcon(selectedItem.category)}
-                      <span className="font-medium whitespace-nowrap">
-                        {selectedEntry.variants[selectedItem.variant]}
-                      </span>
-                      <span className="text-[#8a9787] hidden sm:inline whitespace-nowrap">
-                        · Drag on floor to reposition
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onRotateSelected(Math.PI / 6)}
-                        title="Rotate 30°"
-                        className="h-9 px-2.5 flex items-center gap-1 rounded-md bg-white/8 border border-white/10 text-xs text-[#e2ebe0] hover:bg-white/14 cursor-pointer whitespace-nowrap"
-                      >
-                        <RotateCw className="w-3.5 h-3.5" />
-                        <span>Rotate</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onScaleSelected(-0.1)}
-                        aria-label="Scale down"
-                        title="Smaller"
-                        className="h-9 w-9 flex items-center justify-center rounded-md bg-white/8 border border-white/10 text-[#e2ebe0] hover:bg-white/14 cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onScaleSelected(0.1)}
-                        aria-label="Scale up"
-                        title="Larger"
-                        className="h-9 w-9 flex items-center justify-center rounded-md bg-white/8 border border-white/10 text-[#e2ebe0] hover:bg-white/14 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onCycleSelectedVariant}
-                        title="Switch variant"
-                        className="h-9 px-2.5 flex items-center gap-1 rounded-md bg-white/8 border border-white/10 text-xs text-[#e2ebe0] hover:bg-white/14 cursor-pointer whitespace-nowrap"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Variant</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onDeleteSelected}
-                        aria-label="Remove item"
-                        title="Remove"
-                        className="h-9 w-9 flex items-center justify-center rounded-md bg-red-500/15 border border-red-400/25 text-red-200 hover:bg-red-500/25 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between text-xs text-[#9ca89a] h-8">
-                    <span>Tap any fern, bloom, moss, stone, or driftwood in the glass to move or edit it.</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {dockTab === 'atmosphere' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 py-1">
-                <label className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-[#d7e0d4] font-medium">
-                      <Sun className="w-3.5 h-3.5 text-[#e4be73]" />
-                      Sunlight
-                    </span>
-                    <span className="font-mono-tabular text-[#a4b2a1]">
-                      {timeFormatted.clock} · {timeFormatted.phase}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={5.5}
-                    max={21.0}
-                    step={0.1}
-                    value={atmosphere.timeOfDay}
-                    onChange={(e) =>
-                      onChangeAtmosphere({ ...atmosphere, timeOfDay: parseFloat(e.target.value) })
-                    }
-                    className="studio-slider"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-[#d7e0d4] font-medium">
-                      <CloudFog className="w-3.5 h-3.5 text-[#a8cec0]" />
-                      Forest Mist
-                    </span>
-                    <span className="font-mono-tabular text-[#a4b2a1]">
-                      {Math.round(atmosphere.mist * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.02}
-                    value={atmosphere.mist}
-                    onChange={(e) =>
-                      onChangeAtmosphere({ ...atmosphere, mist: parseFloat(e.target.value) })
-                    }
-                    className="studio-slider"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-[#d7e0d4] font-medium">
-                      <CloudRain className="w-3.5 h-3.5 text-[#8cc2cf]" />
-                      Rainforest Rain
-                    </span>
-                    <span className="font-mono-tabular text-[#a4b2a1]">
-                      {Math.round(atmosphere.rain * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.2}
-                    max={1}
-                    step={0.02}
-                    value={atmosphere.rain}
-                    onChange={(e) =>
-                      onChangeAtmosphere({ ...atmosphere, rain: parseFloat(e.target.value) })
-                    }
-                    className="studio-slider"
-                  />
-                </label>
-              </div>
-            )}
-
-            {dockTab === 'studio' && (
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-[#93a190] mr-1 whitespace-nowrap">Vessel:</span>
-                    {(
-                      [
-                        { id: 'cloche', label: 'Bell Cloche' },
-                        { id: 'wardian', label: 'Wardian' },
-                        { id: 'dish', label: 'Open Bowl' },
-                      ] as { id: VesselStyle; label: string }[]
-                    ).map((v) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => onChangeVesselStyle(v.id)}
-                        className={`h-8 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                          vesselStyle === v.id
-                            ? 'bg-white/16 text-white border border-white/25'
-                            : 'bg-white/5 text-[#aebbaa] hover:text-white border border-transparent'
-                        }`}
-                      >
-                        {v.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-[#93a190] mr-1 whitespace-nowrap">View:</span>
-                    {(
-                      [
-                        { id: 'hero', label: 'Studio' },
-                        { id: 'macro', label: 'Macro' },
-                        { id: 'canopy', label: 'Canopy' },
-                      ] as { id: CameraPreset; label: string }[]
-                    ).map((cam) => (
-                      <button
-                        key={cam.id}
-                        type="button"
-                        onClick={() => onCameraPreset(cam.id)}
-                        className="h-8 px-2.5 rounded-md bg-white/6 border border-white/10 text-xs font-medium text-[#d7e0d4] hover:text-white hover:bg-white/12 cursor-pointer whitespace-nowrap"
-                      >
-                        {cam.label}
-                      </button>
-                    ))}
                   </div>
                 </div>
+              )}
 
-                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-white/8">
-                  <div className="flex items-center gap-1.5 overflow-x-auto">
-                    <span className="text-xs text-[#93a190] mr-1 whitespace-nowrap">Scenes:</span>
-                    {TERRARIUM_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => onApplyPreset(preset.id)}
-                        className={`h-8 px-2.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          activePresetId === preset.id
-                            ? 'bg-[#6ba353]/25 border border-[#88be6b]/70 text-[#e7f7de]'
-                            : 'bg-white/5 border border-white/10 text-[#b7c4b3] hover:text-white'
-                        }`}
-                      >
-                        {preset.name}
-                      </button>
-                    ))}
+              {openTab === 'atmosphere' && (
+                <div className="flex items-start gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 min-w-[240px] sm:min-w-[500px] py-0.5">
+                    <label className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="flex items-center gap-1 text-[#d7e0d4] font-medium">
+                          <Sun className="w-3 h-3 text-[#e4be73]" />
+                          Sunlight
+                        </span>
+                        <span className="font-mono-tabular text-[#a4b2a1]">
+                          {timeFormatted.clock} · {timeFormatted.phase}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={5.5}
+                        max={21.0}
+                        step={0.1}
+                        value={atmosphere.timeOfDay}
+                        onChange={(e) =>
+                          onChangeAtmosphere({ ...atmosphere, timeOfDay: parseFloat(e.target.value) })
+                        }
+                        className="studio-slider"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="flex items-center gap-1 text-[#d7e0d4] font-medium">
+                          <CloudFog className="w-3 h-3 text-[#a8cec0]" />
+                          Mist
+                        </span>
+                        <span className="font-mono-tabular text-[#a4b2a1]">
+                          {Math.round(atmosphere.mist * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.02}
+                        value={atmosphere.mist}
+                        onChange={(e) =>
+                          onChangeAtmosphere({ ...atmosphere, mist: parseFloat(e.target.value) })
+                        }
+                        className="studio-slider"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="flex items-center gap-1 text-[#d7e0d4] font-medium">
+                          <CloudRain className="w-3 h-3 text-[#8cc2cf]" />
+                          Rain
+                        </span>
+                        <span className="font-mono-tabular text-[#a4b2a1]">
+                          {Math.round(atmosphere.rain * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.2}
+                        max={1}
+                        step={0.02}
+                        value={atmosphere.rain}
+                        onChange={(e) =>
+                          onChangeAtmosphere({ ...atmosphere, rain: parseFloat(e.target.value) })
+                        }
+                        className="studio-slider"
+                      />
+                    </label>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenTab(null)}
+                    aria-label="Close Atmosphere tray"
+                    className="h-7 w-7 shrink-0 flex items-center justify-center rounded-md text-[#9ca89a] hover:text-white hover:bg-white/10 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {openTab === 'studio' && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] text-[#93a190] mr-0.5 whitespace-nowrap">Vessel:</span>
+                        {(
+                          [
+                            { id: 'dish', label: 'Open Bowl' },
+                            { id: 'cloche', label: 'Bell Cloche' },
+                            { id: 'wardian', label: 'Wardian' },
+                          ] as { id: VesselStyle; label: string }[]
+                        ).map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => onChangeVesselStyle(v.id)}
+                            className={`h-7 px-2 rounded-md text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                              vesselStyle === v.id
+                                ? 'bg-white/18 text-white border border-white/25'
+                                : 'bg-white/5 text-[#aebbaa] hover:text-white border border-transparent'
+                            }`}
+                          >
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] text-[#93a190] mr-0.5 whitespace-nowrap">View:</span>
+                        {(
+                          [
+                            { id: 'hero', label: 'Studio' },
+                            { id: 'macro', label: 'Macro' },
+                            { id: 'canopy', label: 'Canopy' },
+                          ] as { id: CameraPreset; label: string }[]
+                        ).map((cam) => (
+                          <button
+                            key={cam.id}
+                            type="button"
+                            onClick={() => onCameraPreset(cam.id)}
+                            className="h-7 px-2 rounded-md bg-white/6 border border-white/10 text-[11px] font-medium text-[#d7e0d4] hover:text-white hover:bg-white/12 cursor-pointer whitespace-nowrap"
+                          >
+                            {cam.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setOpenTab(null)}
+                      aria-label="Close Vessel & Views tray"
+                      className="h-7 w-7 shrink-0 flex items-center justify-center rounded-md text-[#9ca89a] hover:text-white hover:bg-white/10 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-white/8">
+                    <div className="flex items-center gap-1 overflow-x-auto">
+                      <span className="text-[11px] text-[#93a190] mr-0.5 whitespace-nowrap">Scenes:</span>
+                      {TERRARIUM_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => onApplyPreset(preset.id)}
+                          className={`h-7 px-2 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                            activePresetId === preset.id
+                              ? 'bg-[#6ba353]/25 border border-[#88be6b]/70 text-[#e7f7de]'
+                              : 'bg-white/5 border border-white/10 text-[#b7c4b3] hover:text-white'
+                          }`}
+                        >
+                          {preset.name}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={onClearAll}
+                      className="h-7 px-2.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-[#d0b6b6] hover:text-white hover:bg-red-500/20 hover:border-red-400/30 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Clear Floor
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Single Slim Bottom Row: Separate Sticky Select Space + Slim Controls Bar (+ Touch Zoom) */}
+          <div className="pointer-events-auto max-w-full flex flex-wrap items-center justify-center gap-2">
+            {/* Separate Always-Available Sticky Select & Item Transform Space */}
+            <div className="w-fit max-w-full flex items-center gap-1.5 rounded-xl bg-[#0e130f]/85 border border-white/14 px-1.5 py-1 shadow-xl overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => onChangeToolMode('select')}
+                className={`h-8 px-2.5 flex items-center gap-1.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  toolMode === 'select'
+                    ? 'bg-[#6ba353] border-[#88be6b] text-[#0c110d] font-semibold'
+                    : 'bg-white/6 border-white/12 text-[#d7e0d4] hover:text-white hover:border-white/25'
+                }`}
+              >
+                <MousePointer className="w-3.5 h-3.5" />
+                <span>Select</span>
+              </button>
+
+              {selectedItem && selectedEntry && (
+                <>
+                  <span className="hidden md:inline-flex items-center gap-1 pl-1 pr-0.5 text-[11px] text-[#dce7d9] font-medium whitespace-nowrap shrink-0">
+                    {getCategoryIcon(selectedItem.category)}
+                    <span>{selectedEntry.variants[selectedItem.variant]}</span>
+                  </span>
 
                   <button
                     type="button"
-                    onClick={onClearAll}
-                    className="h-8 px-3 rounded-md bg-white/5 border border-white/10 text-xs font-medium text-[#d0b6b6] hover:text-white hover:bg-red-500/20 hover:border-red-400/30 transition-colors cursor-pointer whitespace-nowrap"
+                    onClick={() => onRotateSelected(Math.PI / 6)}
+                    title="Rotate 30°"
+                    aria-label="Rotate item"
+                    className="h-8 px-2 flex items-center gap-1 rounded-md bg-white/8 border border-white/10 text-[11px] text-[#e2ebe0] hover:bg-white/14 cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    Clear Floor
+                    <RotateCw className="w-3.5 h-3.5" />
+                    <span className="hidden lg:inline">Rotate</span>
                   </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+                  <button
+                    type="button"
+                    onClick={() => onScaleSelected(-0.1)}
+                    aria-label="Scale down"
+                    title="Smaller"
+                    className="h-8 w-8 flex items-center justify-center rounded-md bg-white/8 border border-white/10 text-[#e2ebe0] hover:bg-white/14 cursor-pointer shrink-0"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onScaleSelected(0.1)}
+                    aria-label="Scale up"
+                    title="Larger"
+                    className="h-8 w-8 flex items-center justify-center rounded-md bg-white/8 border border-white/10 text-[#e2ebe0] hover:bg-white/14 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCycleSelectedVariant}
+                    title="Switch variant"
+                    aria-label="Switch variant"
+                    className="h-8 px-2 flex items-center gap-1 rounded-md bg-white/8 border border-white/10 text-[11px] text-[#e2ebe0] hover:bg-white/14 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span className="hidden lg:inline">Variant</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDeleteSelected}
+                    aria-label="Remove item"
+                    title="Remove"
+                    className="h-8 w-8 flex items-center justify-center rounded-md bg-red-500/15 border border-red-400/25 text-red-200 hover:bg-red-500/25 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
 
-        {/* Quiet Footer Tag + Framed Visit Counter */}
-        <footer className="pointer-events-auto mt-2 flex flex-wrap items-center justify-center gap-2.5 text-center">
-          <p className="text-[11px] tracking-wide text-[#a7b7a5]">
-            Built by Anushka Nazareth with love
-          </p>
-          <button
-            type="button"
-            onClick={onRefreshVisits}
-            title="Live site visits — tap to refresh"
-            className="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#101411]/90 border border-white/15 hover:border-white/28 text-[11px] font-medium text-[#d4e0d2] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Eye className="w-3 h-3 text-[#88be6b] shrink-0" />
-            <span className="font-mono-tabular">
-              {visitCount !== null
-                ? `${visitCount.toLocaleString()} ${visitCount === 1 ? 'time' : 'times'} visited`
-                : '1 time visited'}
-            </span>
-          </button>
-        </footer>
-      </div>
+            {/* Slim Controls Bar (Separate Box, Opens Compact Floating Tray Above) */}
+            <div className="w-fit max-w-full flex items-center gap-1 rounded-xl bg-[#0e130f]/85 border border-white/14 p-1 shadow-xl">
+              {(
+                [
+                  { id: 'arrange', label: 'Arrange', icon: <Sprout className="w-3.5 h-3.5" /> },
+                  { id: 'atmosphere', label: 'Atmosphere', icon: <Sun className="w-3.5 h-3.5" /> },
+                  { id: 'studio', label: 'Vessel & Views', shortLabel: 'Vessel', icon: <Layers className="w-3.5 h-3.5" /> },
+                ] as { id: DockTab; label: string; shortLabel?: string; icon: React.ReactNode }[]
+              ).map((tab) => {
+                const active = openTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => toggleTab(tab.id)}
+                    aria-expanded={active}
+                    className={`h-8 px-2.5 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#6ba353] text-[#0c110d] font-semibold'
+                        : 'text-[#c2cfc0] hover:text-white hover:bg-white/8'
+                    }`}
+                  >
+                    {tab.icon}
+                    {tab.shortLabel ? (
+                      <>
+                        <span className="sm:hidden">{tab.shortLabel}</span>
+                        <span className="hidden sm:inline">{tab.label}</span>
+                      </>
+                    ) : (
+                      <span>{tab.label}</span>
+                    )}
+                  </button>
+                );
+              })}
+
+              {/* Mobile Quick Zoom Controls inline inside slim bar */}
+              <div className="flex items-center gap-0.5 pl-1 ml-0.5 border-l border-white/12 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => onZoom(0.84)}
+                  aria-label="Zoom in"
+                  className="h-8 w-7 flex items-center justify-center rounded-md text-[#d7e0d4] hover:text-white active:bg-white/10"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onZoom(1.18)}
+                  aria-label="Zoom out"
+                  className="h-8 w-7 flex items-center justify-center rounded-md text-[#d7e0d4] hover:text-white active:bg-white/10"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Quiet Footer Tag + Framed Visit Counter */}
+          <footer className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 text-center">
+            <p className="text-[11px] tracking-wide text-[#a7b7a5]">
+              Built by Anushka Nazareth with love
+            </p>
+            <button
+              type="button"
+              onClick={onRefreshVisits}
+              title="Live site visits — tap to refresh"
+              className="h-6 px-2.5 inline-flex items-center rounded-lg bg-[#0e130f]/85 border border-white/15 hover:border-white/28 text-[11px] font-medium text-[#d4e0d2] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span className="font-mono-tabular">
+                {visitCount !== null
+                  ? `${visitCount.toLocaleString()} ${visitCount === 1 ? 'time' : 'times'} visited`
+                  : '1 time visited'}
+              </span>
+            </button>
+          </footer>
+        </div>
+      ) : (
+        <div className="flex justify-center w-full pb-1">
+          <footer className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 text-center">
+            <p className="text-[11px] tracking-wide text-[#a7b7a5]">
+              Built by Anushka Nazareth with love
+            </p>
+            <button
+              type="button"
+              onClick={onRefreshVisits}
+              title="Live site visits — tap to refresh"
+              className="h-6 px-2.5 inline-flex items-center rounded-lg bg-[#0e130f]/85 border border-white/15 hover:border-white/28 text-[11px] font-medium text-[#d4e0d2] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span className="font-mono-tabular">
+                {visitCount !== null
+                  ? `${visitCount.toLocaleString()} ${visitCount === 1 ? 'time' : 'times'} visited`
+                  : '1 time visited'}
+              </span>
+            </button>
+          </footer>
+        </div>
+      )}
     </div>
   );
 };

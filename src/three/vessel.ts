@@ -206,33 +206,36 @@ export function createTerrariumVessel(materials: TerrariumMaterialLibrary): Terr
   floorMossGeo.computeVertexNormals();
   disposables.push(floorMossGeo);
 
-  const rockCarpetCount = 175;
+  const rockCarpetCount = 34;
   const rockCarpet = new THREE.InstancedMesh(floorRockGeo, materials.stoneGranite, rockCarpetCount);
   const mossCarpet = new THREE.InstancedMesh(floorMossGeo, materials.mossVelvet, rockCarpetCount);
   const carpetColor = new THREE.Color();
   let placedCarpet = 0;
 
-  for (let attempt = 0; attempt < 500 && placedCarpet < rockCarpetCount; attempt++) {
+  for (let attempt = 0; attempt < 420 && placedCarpet < rockCarpetCount; attempt++) {
     const ang = rand() * Math.PI * 2;
-    const rad = 0.35 + Math.sqrt(rand()) * (TERRARIUM_RADIUS - 0.55);
+    const rad = 0.55 + Math.sqrt(rand()) * (TERRARIUM_RADIUS - 0.65);
     const cx = Math.cos(ang) * rad;
     const cz = Math.sin(ang) * rad;
     const gy = groundHeightAt(cx, cz);
 
-    // Keep open pool interior clear while bordering the shore naturally
+    // Keep open pool interior clear and leave wide central soil/moss floor open for user decoration
     if (gy < POND_WATER_Y - 0.01) continue;
+    const distToPond = Math.hypot(cx - POND_CENTER_X, cz - POND_CENTER_Z);
+    const nearRimOrShore = rad > TERRARIUM_RADIUS - 1.25 || (distToPond > 1.15 && distToPond < 1.85);
+    if (!nearRimOrShore) continue;
 
-    const sc = 0.62 + rand() * 1.15;
+    const sc = 0.58 + rand() * 0.85;
     const rotY = rand() * Math.PI * 2;
     dummy.position.set(cx, gy - 0.02, cz);
     dummy.rotation.set((rand() - 0.5) * 0.3, rotY, (rand() - 0.5) * 0.3);
-    dummy.scale.set(sc, sc * (0.75 + rand() * 0.45), sc * (0.85 + rand() * 0.3));
+    dummy.scale.set(sc, sc * (0.72 + rand() * 0.4), sc * (0.85 + rand() * 0.25));
     dummy.updateMatrix();
     rockCarpet.setMatrixAt(placedCarpet, dummy.matrix);
 
-    // Cushion moss perched slightly offset atop each rock
-    dummy.position.set(cx + (rand() - 0.5) * 0.06, gy + 0.045 * sc, cz + (rand() - 0.5) * 0.06);
-    dummy.scale.set(sc * 0.92, sc * (0.75 + rand() * 0.4), sc * 0.92);
+    // Cushion moss perched slightly offset atop each shoreline/rim rock
+    dummy.position.set(cx + (rand() - 0.5) * 0.05, gy + 0.04 * sc, cz + (rand() - 0.5) * 0.05);
+    dummy.scale.set(sc * 0.92, sc * (0.75 + rand() * 0.35), sc * 0.92);
     dummy.updateMatrix();
     mossCarpet.setMatrixAt(placedCarpet, dummy.matrix);
 
@@ -585,7 +588,7 @@ export function createTerrariumVessel(materials: TerrariumMaterialLibrary): Terr
     vesselGroups.cloche.visible = style === 'cloche';
     vesselGroups.dish.visible = style === 'dish';
   };
-  setVesselStyle('cloche');
+  setVesselStyle('dish');
 
   return {
     root,

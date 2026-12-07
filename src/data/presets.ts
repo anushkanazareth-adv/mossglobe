@@ -4,7 +4,7 @@ export const TERRARIUM_PRESETS: TerrariumPreset[] = [
   {
     id: 'enchanted-rainforest',
     name: 'Enchanted Canopy',
-    vessel: 'cloche',
+    vessel: 'dish',
     atmosphere: {
       timeOfDay: 11.2,
       mist: 0.56,
@@ -12,31 +12,20 @@ export const TERRARIUM_PRESETS: TerrariumPreset[] = [
     },
     items: [
       // Hollow mossy driftwood centerpiece with bark beetles & epiphytic fern
-      { category: 'driftwood', variant: 0, x: -0.95, z: -0.45, rotation: 0.42, scale: 1.15, seed: 101 },
-      // Gnarled root arch framing the misty rear ridge
-      { category: 'driftwood', variant: 1, x: 1.15, z: -1.65, rotation: -0.55, scale: 1.05, seed: 145 },
+      { category: 'driftwood', variant: 0, x: -1.15, z: -0.65, rotation: 0.42, scale: 1.12, seed: 101 },
       // Water lily floating gracefully in the expanded reflective pool (1.02, 1.12)
       { category: 'orchid', variant: 1, x: 1.02, z: 1.12, rotation: 0.35, scale: 1.08, seed: 199 },
-      // Rain-kissed Cattleya orchids along the banks
-      { category: 'orchid', variant: 0, x: -1.65, z: 0.72, rotation: 0.85, scale: 1.1, seed: 244 },
-      { category: 'orchid', variant: 0, x: 0.52, z: -1.45, rotation: -0.5, scale: 1.0, seed: 277 },
-      { category: 'orchid', variant: 2, x: 2.25, z: 0.15, rotation: 1.2, scale: 1.04, seed: 298 },
-      // Spiral moss-etched sanctuary boulder
-      { category: 'stone', variant: 0, x: -0.32, z: 1.15, rotation: -0.65, scale: 1.05, seed: 204 },
-      // Granite river boulders bordering the pool & clearing
-      { category: 'stone', variant: 1, x: 2.25, z: 1.1, rotation: 1.4, scale: 0.96, seed: 312 },
-      { category: 'stone', variant: 2, x: -2.25, z: -0.95, rotation: 0.55, scale: 1.05, seed: 345 },
-      // Lush arching Sword & Maidenhair Ferns filling the expanded globe
-      { category: 'fern', variant: 0, x: -2.05, z: -1.85, rotation: 0.35, scale: 1.25, seed: 418 },
-      { category: 'fern', variant: 0, x: 1.85, z: -1.75, rotation: -1.1, scale: 1.12, seed: 522 },
-      { category: 'fern', variant: 1, x: -0.35, z: -2.35, rotation: 0.8, scale: 1.18, seed: 633 },
-      { category: 'fern', variant: 0, x: 2.45, z: -0.65, rotation: -0.4, scale: 1.08, seed: 688 },
-      { category: 'fern', variant: 2, x: -2.15, z: 1.45, rotation: 2.1, scale: 1.02, seed: 744 },
-      // Velvet moss cushions carpeting the soil & stone margins
-      { category: 'moss', variant: 0, x: -1.15, z: 2.15, rotation: 0.4, scale: 1.25, seed: 801 },
-      { category: 'moss', variant: 1, x: -2.55, z: -0.08, rotation: 1.7, scale: 1.15, seed: 809 },
-      { category: 'moss', variant: 2, x: 2.1, z: -0.95, rotation: -0.9, scale: 1.12, seed: 823 },
-      { category: 'moss', variant: 0, x: 0.15, z: 2.45, rotation: 1.1, scale: 1.12, seed: 865 },
+      // Rain-kissed Cattleya orchid tucked along the rear bank
+      { category: 'orchid', variant: 0, x: -1.85, z: 0.62, rotation: 0.85, scale: 1.08, seed: 244 },
+      // Single signature spiral moss-etched sanctuary boulder (leaves ample open ground)
+      { category: 'stone', variant: 0, x: -0.45, z: 1.45, rotation: -0.65, scale: 0.96, seed: 204 },
+      // Lush arching ferns framing the rear rim
+      { category: 'fern', variant: 0, x: -2.05, z: -1.85, rotation: 0.35, scale: 1.2, seed: 418 },
+      { category: 'fern', variant: 0, x: 1.95, z: -1.65, rotation: -1.1, scale: 1.1, seed: 522 },
+      { category: 'fern', variant: 1, x: -0.25, z: -2.4, rotation: 0.8, scale: 1.12, seed: 633 },
+      // Velvet moss cushions along the edges
+      { category: 'moss', variant: 0, x: -2.35, z: 1.35, rotation: 0.4, scale: 1.18, seed: 801 },
+      { category: 'moss', variant: 1, x: 2.25, z: -0.75, rotation: 1.7, scale: 1.1, seed: 809 },
     ],
   },
   {
